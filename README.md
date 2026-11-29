@@ -1,23 +1,29 @@
 # Tomato-Leaflet-3D-Phenotyping
-Occlusion-aware 3D tomato leaflet instance segmentation and phenotypic measurement.
-首先通过gui_v3.py进行植株叶片标定，然后通过track_v3.py进行掩膜生成。同时将RGB图像交给colmap进行稀疏点云重建以及相机位姿计算。
-将得到的稀疏点云、相机位姿以及原始RGB图像、掩膜以及标签文件上传到nerfstudio开始三维重建和实例融合
-nerfstudio操作流程如下：
-首先运行nerfstudio_mask_rebuild.py将mask转换成nerfstudio可识别的文件
-然后执行：
-ns-train splatfacto \
-  --data /你数据存放的位置/nerfstudio_data \
-  --output-dir /你数据存放的位置/outputs \
-  --viewer.quit-on-train-completion True \
-  --max-num-iterations 30000
-  开始生成高斯模型
-  
-  然后执行：
-  ns-export gaussian-splat \
-  --load-config /你数据存放的位置/nerfstudio_data/splatfacto/你的文件名/config.yml \
-  --output-dir /你数据存放的位置/exported_ply
-  得到重建好的点云
 
-  经过人工处理后执行 merge_leaf_masks_to_labels.py 代码将mask转换成标签文件
-  最后执行 lift_instances_to_3d_v12_adaptive.py代码进行实例融合
-  然后将融合后的PLY执行番茄叶片三维表型提取_v6.py代码即可得到每个带有标签叶片的长宽和倾角信息。
+Occlusion-aware 3D tomato leaflet instance segmentation and phenotypic measurement.
+
+1. Annotate the tomato leaflets with `gui_v3.py`, then run `track_v3.py` to generate the masks. In parallel, process the original RGB images with COLMAP to reconstruct a sparse point cloud and estimate the camera poses.
+
+2. Import the sparse point cloud, camera poses, original RGB images, masks, and label files into Nerfstudio for 3D reconstruction and instance fusion. First, run `nerfstudio_mask_rebuild.py` to convert the masks into a format Nerfstudio can read.
+
+3. Train a Gaussian splatting model with Splatfacto.
+
+   ```bash
+   ns-train splatfacto \
+     --data /path/to/your/data/nerfstudio_data \
+     --output-dir /path/to/your/data/outputs \
+     --viewer.quit-on-train-completion True \
+     --max-num-iterations 30000
+   ```
+
+4. Export the reconstructed Gaussian splats as a PLY file.
+
+   ```bash
+   ns-export gaussian-splat \
+     --load-config /path/to/your/data/nerfstudio_data/splatfacto/your_run_name/config.yml \
+     --output-dir /path/to/your/data/exported_ply
+   ```
+
+5. After manual processing, run `merge_leaf_masks_to_labels.py` to convert the masks into label files. Then run `lift_instances_to_3d_v12_adaptive.py` to fuse the leaflet instances in 3D.
+
+6. Run `番茄叶片三维表型提取_v6.py` on the fused PLY file to measure the length, width, and inclination angle of each labeled leaflet.
